@@ -77,9 +77,13 @@ def sanitize_latex_text(text: str) -> str:
     brace_arg = r"\{(?:[^{}]|\{[^{}]*\})*\}"
     opt_arg = r"(?:\s*\[[^\]]*\])?"
     math_token_re = re.compile(
-        rf"(?:[A-Za-z0-9)\]]+(?:\s*[\^_]\s*(?:{brace_arg}|\\[A-Za-z]+|[A-Za-z0-9+\-]+))+"
+        rf"(?:[A-Za-z0-9)\]]+(?:\s*\^\s*(?:{brace_arg}|\\[A-Za-z]+|[A-Za-z0-9+\-]+)|\s*_\s*(?:{brace_arg}|[0-9]+))+"
         rf"|\\(?:d?frac|sqrt|times|div|cdot|pi|pm|leq|geq|neq|approx|angle|triangle|overline|widehat|sin|cos|tan|text|rightarrow|leftarrow|leftrightarrow|Rightarrow){opt_arg}(?:\s*{brace_arg})*)"
     )
+
+    def _blank_rule(m: re.Match) -> str:
+        width = min(3.5, max(1.2, len(m.group(0)) * 0.25))
+        return f"\\rule{{{width:.1f}cm}}{{0.4pt}}"
 
     out = []
     for idx, part in enumerate(parts):
@@ -89,8 +93,21 @@ def sanitize_latex_text(text: str) -> str:
             p = re.sub(r"(?<!\\)%", r"\\%", part)
             p = re.sub(r"(?<!\\)&", r"\\&", p)
             p = re.sub(r"(?<!\\)#", r"\\#", p)
+            # Converte lacunas com 2 ou mais underscores (ex.: "_____") em linha de preenchimento
+            p = re.sub(r"(?<!\\)_{2,}", _blank_rule, p)
+            # Envolve tokens matemáticos legítimos em $...$
             p = math_token_re.sub(lambda m: f"${m.group(0)}$", p)
-            out.append(p)
+            # Escapa qualquer _ ou ^ solto que tenha ficado fora de modo matemático
+            subparts = re.split(r"((?<!\\)\$.*?(?<!\\)\$)", p, flags=re.DOTALL)
+            fixed_sub = []
+            for sidx, sp in enumerate(subparts):
+                if sidx % 2 == 1:
+                    fixed_sub.append(sp)
+                else:
+                    sp = re.sub(r"(?<!\\)_", r"\\_", sp)
+                    sp = re.sub(r"(?<!\\)\^", r"\\^{}", sp)
+                    fixed_sub.append(sp)
+            out.append("".join(fixed_sub))
     return "".join(out)
 
 
