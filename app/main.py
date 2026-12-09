@@ -36,6 +36,14 @@ PRESET_SCHOOLS = {
         "nome": "EMEF Profª Heloisa de Castro Encarnação Pinto Barboza",
         "logo": "HELO.png",
     },
+    "JOAQUIM": {
+        "nome": "EMEF Prof. Joaquim de Campos",
+        "logo": "JOAQUIM.png",
+    },
+    "ANA": {
+        "nome": "EMEIEF Profª Ana de Barros Sernigói",
+        "logo": "ANA.png",
+    },
 }
 
 
