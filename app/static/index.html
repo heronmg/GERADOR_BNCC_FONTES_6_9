@@ -251,16 +251,16 @@
         </div>
         <button id="btnCompilar" type="button"
                 class="w-full md:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition shrink-0">
-          📄 Baixar PDFs Agora
+          📄 Compilar PDFs
         </button>
       </div>
 
       <div id="compileError" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3 whitespace-pre-wrap"></div>
 
-      <!-- Links individuais de fallback (caso o navegador bloqueie múltiplos downloads automáticos) -->
-      <div id="downloadsBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-        <p class="text-xs font-medium text-slate-600">Downloads iniciados! Se o navegador bloqueou algum arquivo, toque nos botões individuais abaixo:</p>
-        <div id="downloadLinks" class="flex flex-wrap gap-2"></div>
+      <!-- Botões individuais para baixar cada elemento gerado -->
+      <div id="downloadsBox" class="hidden bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-3">
+        <p class="text-sm font-semibold text-emerald-900">✅ Arquivos prontos! Clique nos botões abaixo para baixar cada elemento individualmente:</p>
+        <div id="downloadLinks" class="flex flex-wrap gap-2.5"></div>
       </div>
 
       <!-- Painel Retrátil de Edição -->
@@ -786,32 +786,26 @@
         const files = data.files || [];
         dlBox.classList.remove("hidden");
 
-        files.forEach((f, idx) => {
+        files.forEach((f) => {
           const blob = b64ToBlob(f.b64, f.mime);
           const url = URL.createObjectURL(blob);
 
           const linkBtn = document.createElement("a");
           linkBtn.href = url;
           linkBtn.download = f.filename;
-          linkBtn.className = "px-3 py-1.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 text-xs font-semibold shadow-sm";
-          linkBtn.textContent = "⬇️ " + f.filename;
+          const isPdf = f.filename.toLowerCase().endsWith(".pdf");
+          linkBtn.className = isPdf
+            ? "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition"
+            : "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-sm transition";
+          linkBtn.textContent = "⬇ Baixar " + f.filename;
           dlLinks.appendChild(linkBtn);
-
-          setTimeout(() => {
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = f.filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-          }, idx * 400);
         });
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "📄 Baixar PDFs Agora";
+        btn.textContent = "📄 Compilar PDFs";
       }
     });
   </script>
